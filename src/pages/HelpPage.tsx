@@ -435,7 +435,7 @@ export default function HelpPage() {
       <Section
         id="press"
         title="Press tab"
-        intro="A private page for record labels and reviewers. They need a password to open it, and every label gets its own."
+        intro="A private page where record labels and reviewers can hear and download your record. They need a password to open it, and every label gets its own."
       >
         <Sub title="How it works">
           <ul className="flex list-disc flex-col gap-1.5 pl-5 marker:text-fog">
@@ -447,15 +447,49 @@ export default function HelpPage() {
               Anyone who opens it sees a password box first. A correct password opens the page; a wrong one shows “Wrong password”.
             </li>
             <li>
-              The password is asked for again every time someone leaves the page, reloads it or closes the tab.
+              A label stays signed in while the browser tab is open, for up to 4 hours. After that, or in a new tab, the password is
+              asked for again.
             </li>
           </ul>
         </Sub>
 
+        <Sub title="Add your record">
+          <p>The page shows one record. Everything under <span className="text-bone">Your record</span> is what labels see.</p>
+          <Steps
+            items={[
+              <>Under <span className="text-bone">Upload cover</span>, choose a square JPG or PNG, at most 15 MB. It is saved at once.</>,
+              <>Fill in the title, format, release date, record label, the two contact emails and <span className="text-bone">About the record</span>, then press <span className="text-bone">Save record info</span>. Anything left empty is not shown.</>,
+              <>Press <span className="text-bone">Add track</span>, type the song title and choose an MP3 (at most 30 MB). This is what plays on the page.</>,
+              <>Optionally add a <span className="text-bone">master</span>, a WAV or FLAC of at most 200 MB, for labels that want full quality. Keep the dialog open until the upload finishes.</>,
+              <>Change the order with the arrows, then press <span className="text-bone">Save order</span>.</>,
+            ]}
+          />
+        </Sub>
+
+        <Example title="a two song release">
+          <p>
+            Title: <span className="text-bone">Midnight Drive</span>, Format: <span className="text-bone">Single</span>, Release date:{' '}
+            <span className="text-bone">Spring 2027</span>
+          </p>
+          <p>
+            Track 1: <span className="text-bone">Midnight Drive</span> with an MP3 and a WAV master. Track 2:{' '}
+            <span className="text-bone">Tail Lights</span> with an MP3 only.
+          </p>
+          <p>
+            A label can play both songs on the page, download each file, or press <span className="text-bone">Download all</span> to get a
+            ZIP with the cover, the WAV of track 1 and the MP3 of track 2.
+          </p>
+        </Example>
+
+        <Tip>
+          <span className="text-bone">Edit</span> on a track renames it or replaces its files. A replaced or deleted file is removed for
+          good, so keep your own copies.
+        </Tip>
+
         <Sub title="Give a label access">
           <Steps
             items={[
-              <>Open the <span className="text-bone">Press</span> tab and click <span className="text-bone">Add access</span>.</>,
+              <>Open the <span className="text-bone">Press</span> tab, scroll to <span className="text-bone">Press access</span> and click <span className="text-bone">Add access</span>.</>,
               <><span className="text-bone">Name / record label</span>: who the password is for, for example <code className={code}>Sony Music</code>. Only you see this.</>,
               <><span className="text-bone">Password</span>: at least 6 characters. It is shown in plain text so you can copy it.</>,
               <>Press <span className="text-bone">Add access</span>, then send the label the link and the password.</>,
@@ -491,8 +525,9 @@ export default function HelpPage() {
 
         <Tip>
           Every password has to be different. If it’s already used by another label you get “Password already in use”. Passwords can’t
-          be read back later, so if you lose one, delete the entry and add a new one. Someone who is already on the page when you block
-          them stays there until they reload it.
+          be read back later, so if you lose one, delete the entry and add a new one. When you block someone who is
+          already on the page, they lose access the next time it loads anything. Play and download links they already have can keep
+          working for up to an hour.
         </Tip>
       </Section>
 

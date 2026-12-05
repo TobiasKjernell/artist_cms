@@ -32,14 +32,28 @@ export const requestImageUploadUrl = (contentType: string, slug?: string) =>
 // Goes straight to S3 via a presigned POST — not through our API (no auth
 // header, no JSON envelope). `fields` must be appended to the form BEFORE
 // the file, and must all be present, or S3 rejects the whole request
-// (they carry the signature and the 2MB size-cap condition).
-export const uploadFileToStorage = async (uploadUrl: string, fields: Record<string, string>, file: File) => {
-  const form = new FormData()
-  Object.entries(fields).forEach(([key, value]) => form.append(key, value))
-  form.append('file', file)
+// (they carry the signature and the size-cap condition).
+// XHR rather than fetch, because fetch can't report upload progress.
+export const uploadFileToStorage = (
+  uploadUrl: string,
+  fields: Record<string, string>,
+  file: File,
+  onProgress?: (percent: number) => void,
+) =>
+  new Promise<void>((resolve, reject) => {
+    const form = new FormData()
+    Object.entries(fields).forEach(([key, value]) => form.append(key, value))
+    form.append('file', file)
 
-  const response = await fetch(uploadUrl, { method: 'POST', body: form })
-  if (!response.ok) {
-    throw new ApiError(response.status, response.statusText)
-  }
-}
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', uploadUrl)
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100))
+    }
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve()
+      else reject(new ApiError(xhr.status, `Upload failed (${xhr.status}).`))
+    }
+    xhr.onerror = () => reject(new ApiError(0, 'Upload failed. Check your connection and try again.'))
+    xhr.send(form)
+  })

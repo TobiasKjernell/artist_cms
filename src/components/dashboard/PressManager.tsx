@@ -18,6 +18,7 @@ import { Dialog } from '../ui/Dialog'
 import { Icon } from '../ui/Icon'
 import { Field, Input } from '../ui/Field'
 import { errorMessage } from '../../lib/errors'
+import { ReleaseManager } from './ReleaseManager'
 
 function PressFormDialog({
   open,
@@ -104,65 +105,69 @@ export function PressManager({ slug }: { slug?: string } = {}) {
   }
 
   return (
-    <section>
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="text-sm text-fog">
-          Each label gets its own password for your press site. Block someone to lock them out until you unblock them.
-        </p>
-        <Button onClick={() => setOpen(true)} className="shrink-0">
-          <Icon name="plus" />
-          Add access
-        </Button>
-      </div>
-
-      {actionError && <p className="mb-4 text-sm text-danger">{actionError}</p>}
-
-      {isLoading && <Spinner label="Loading press access…" />}
-      {isError && <ErrorState error={error} onRetry={() => refetch()} />}
-      {data && data.length === 0 && (
-        <EmptyState title="No press access yet" description="Add a label and password to let them into your press site." />
-      )}
-
-      {data && data.length > 0 && (
-        <div className="flex flex-col gap-3">
-          {data.map((entry) => (
-            <Card key={entry.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-3">
-                <p className="truncate text-sm text-bone">{entry.name}</p>
-                <Badge tone={entry.is_blocked ? 'warn' : 'good'}>{entry.is_blocked ? 'Blocked' : 'Active'}</Badge>
-              </div>
-              <div className="ml-auto flex gap-2 sm:shrink-0">
-                <Button
-                  variant="ghost"
-                  loading={updateMutation.isPending && updateMutation.variables?.id === entry.id}
-                  onClick={() =>
-                    run(updateMutation.mutateAsync({ id: entry.id, data: { is_blocked: !entry.is_blocked } }))
-                  }
-                >
-                  {entry.is_blocked ? 'Unblock' : 'Block'}
-                </Button>
-                <Button
-                  variant="danger"
-                  loading={deleteMutation.isPending && deleteMutation.variables === entry.id}
-                  onClick={() => {
-                    if (confirm(`Remove ${entry.name}? This can't be undone.`)) run(deleteMutation.mutateAsync(entry.id))
-                  }}
-                >
-                  Delete
-                </Button>
-              </div>
-            </Card>
-          ))}
+    <div className="flex flex-col gap-10">
+      <ReleaseManager slug={slug} />
+      <section>
+        <h2 className="mb-1 text-lg font-medium text-bone">Press access</h2>
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <p className="text-sm text-fog">
+            Each label gets its own password for your press site. Block someone to lock them out until you unblock them.
+          </p>
+          <Button onClick={() => setOpen(true)} className="shrink-0">
+            <Icon name="plus" />
+            Add access
+          </Button>
         </div>
-      )}
 
-      <PressFormDialog
-        open={open}
-        onClose={closeDialog}
-        onSubmit={handleCreate}
-        submitting={createMutation.isPending}
-        submitError={formError}
-      />
-    </section>
+        {actionError && <p className="mb-4 text-sm text-danger">{actionError}</p>}
+
+        {isLoading && <Spinner label="Loading press access…" />}
+        {isError && <ErrorState error={error} onRetry={() => refetch()} />}
+        {data && data.length === 0 && (
+          <EmptyState title="No press access yet" description="Add a label and password to let them into your press site." />
+        )}
+
+        {data && data.length > 0 && (
+          <div className="flex flex-col gap-3">
+            {data.map((entry) => (
+              <Card key={entry.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3">
+                  <p className="truncate text-sm text-bone">{entry.name}</p>
+                  <Badge tone={entry.is_blocked ? 'warn' : 'good'}>{entry.is_blocked ? 'Blocked' : 'Active'}</Badge>
+                </div>
+                <div className="ml-auto flex gap-2 sm:shrink-0">
+                  <Button
+                    variant="ghost"
+                    loading={updateMutation.isPending && updateMutation.variables?.id === entry.id}
+                    onClick={() =>
+                      run(updateMutation.mutateAsync({ id: entry.id, data: { is_blocked: !entry.is_blocked } }))
+                    }
+                  >
+                    {entry.is_blocked ? 'Unblock' : 'Block'}
+                  </Button>
+                  <Button
+                    variant="danger"
+                    loading={deleteMutation.isPending && deleteMutation.variables === entry.id}
+                    onClick={() => {
+                      if (confirm(`Remove ${entry.name}? This can't be undone.`)) run(deleteMutation.mutateAsync(entry.id))
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        <PressFormDialog
+          open={open}
+          onClose={closeDialog}
+          onSubmit={handleCreate}
+          submitting={createMutation.isPending}
+          submitError={formError}
+        />
+      </section>
+    </div>
   )
 }
