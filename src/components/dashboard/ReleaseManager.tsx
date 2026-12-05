@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { createTrack, deleteTrack, saveRelease, updateTrack, uploadReleaseFile, checkUpload } from '../../api/release'
 import { useRelease, useReleaseAction } from '../../hooks/useRelease'
@@ -30,6 +30,7 @@ const readDuration = (file: File) =>
 
 function Cover({ url, slug }: { url: string | null; slug?: string }) {
   const action = useReleaseAction(slug)
+  const input = useRef<HTMLInputElement>(null)
 
   const upload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -47,17 +48,12 @@ function Cover({ url, slug }: { url: string | null; slug?: string }) {
           <span className="text-sm text-fog">No cover yet</span>
         )}
       </div>
-      <label className="text-sm text-bone-dim">
-        <span className="mb-1.5 block">{url ? 'Replace cover' : 'Upload cover'} (JPG or PNG)</span>
-        <input
-          type="file"
-          accept=".jpg,.jpeg,.png"
-          disabled={action.isPending}
-          onChange={upload}
-          className="w-full text-xs text-fog"
-        />
-      </label>
-      {action.isPending && <Spinner label="Saving cover…" />}
+      <input ref={input} type="file" accept=".jpg,.jpeg,.png" onChange={upload} className="hidden" />
+      <Button variant={url ? 'ghost' : 'primary'} loading={action.isPending} onClick={() => input.current?.click()}>
+        {!action.isPending && <Icon name="plus" />}
+        {url ? 'Replace cover photo' : 'Upload cover photo'}
+      </Button>
+      <p className="text-xs text-fog">Square JPG or PNG, max 15 MB.</p>
       {action.isError && <p className="text-sm text-danger">{errorMessage(action.error)}</p>}
       {url && (
         <Button

@@ -457,7 +457,7 @@ export default function HelpPage() {
           <p>The page shows one record. Everything under <span className="text-bone">Your record</span> is what labels see.</p>
           <Steps
             items={[
-              <>Under <span className="text-bone">Upload cover</span>, choose a square JPG or PNG, at most 15 MB. It is saved at once.</>,
+              <>Press <span className="text-bone">Upload cover photo</span> and choose a square JPG or PNG, at most 15 MB. It is saved at once.</>,
               <>Fill in the title, format, release date, record label, the two contact emails and <span className="text-bone">About the record</span>, then press <span className="text-bone">Save record info</span>. Anything left empty is not shown.</>,
               <>Press <span className="text-bone">Add track</span>, type the song title and choose an MP3 (at most 30 MB). This is what plays on the page.</>,
               <>Optionally add a <span className="text-bone">master</span>, a WAV or FLAC of at most 200 MB, for labels that want full quality. Keep the dialog open until the upload finishes.</>,
